@@ -1,0 +1,24 @@
+{
+  "name": "llm-motion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive WebGL2 + Three.js + GLSL motion gallery & constructor with one-click AI-agent prompt and JSON export",
+  "license": "MIT",
+  "homepage": "https://region39.github.io/LLM_Motion_Studio/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/region39/LLM_Motion_Studio.git"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

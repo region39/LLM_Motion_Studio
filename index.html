@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>LLM_Motion Studio — WebGL2 Motion Gallery &amp; Constructor</title>
+  <meta name="description" content="Interactive WebGL2 + Three.js + GLSL motion gallery & constructor with kinetic typography, baked RGB aura shaders, and one-click AI-agent prompt export." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LLM_Motion Studio — WebGL2 Motion Gallery & Constructor" />
+  <meta property="og:description" content="Procedural 3D WebGL2 sculptures, kinetic typography, and instant AI-agent JSON/prompt export." />
+  <meta property="og:image" content="./preview/studio-hero.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Oswald:wght@500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="motion-stage" class="motion-stage" aria-label="Интерактивная WebGL2-сцена"></div>
+
+  <header class="hud-topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 22" width="22" height="17" aria-hidden="true">
+        <path d="M1 7L7 1H21L27 7L14 21Z M1 7H27 M7 1L10 7L14 21L18 7L21 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+      </svg>
+      <span>LLM_Motion <small>Studio</small></span>
+    </div>
+
+    <div class="quick-actions" role="toolbar" aria-label="Быстрый запуск анимаций">
+      <button type="button" class="pill-btn" id="act-bg-morph" title="Проиграть 3D-переход фона">Переход фона</button>
+      <button type="button" class="pill-btn" id="act-reveal" title="Повторить появление заголовка">Появление</button>
+      <button type="button" class="pill-btn" id="act-morph" title="Морфинг между Заголовком A и B">Морфинг A↔B</button>
+      <button type="button" class="pill-btn" id="act-shed" title="Захватить DOM-текст и рассыпать в частицы">Рассыпать текст</button>
+    </div>
+
+    <div class="top-controls">
+      <select id="theme-select" class="icon-select" aria-label="Тема оформления" title="Тема оформления">
+        <option value="dark">Тёмная</option>
+        <option value="light">Светлая</option>
+        <option value="system">Система</option>
+      </select>
+      <button type="button" class="icon-btn" id="sound-toggle" aria-label="Включить звук" title="Процедурный звук (Web Audio)">
+        <span id="sound-label">Звук: выкл</span>
+      </button>
+      <button type="button" class="icon-btn" id="pause-toggle" title="Пауза / Воспроизведение">
+        Пауза
+      </button>
+      <button type="button" class="pill-btn accent" id="drawer-toggle" aria-expanded="true" aria-controls="constructor-drawer">
+        Конструктор
+      </button>
+    </div>
+  </header>
+
+  <aside id="constructor-drawer" class="drawer" aria-label="Панель конструктора">
+    <nav class="drawer-tabs" role="tablist" aria-label="Разделы конструктора">
+      <button type="button" role="tab" class="tab-btn active" data-tab="gallery" aria-selected="true">Галерея</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="text" aria-selected="false">Тексты</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="scene" aria-selected="false">Сцена</button>
+      <button type="button" role="tab" class="tab-btn" data-tab="export" aria-selected="false">Агенту</button>
+    </nav>
+
+    <div class="drawer-body">
+      <!-- TAB 1: GALLERY -->
+      <section class="tab-panel active" data-panel="gallery" role="tabpanel">
+        <h2 class="group-title">Пресеты сцен</h2>
+        <p class="hint">Клик по заголовку — морфинг текста · Колёсико мыши — листать пресеты</p>
+        <div id="preset-grid" class="preset-grid"></div>
+
+        <h2 class="group-title">7 режимов появления заголовка</h2>
+        <div id="reveal-grid" class="chip-grid"></div>
+
+        <h2 class="group-title">4 морфинга текста (18 432 частицы)</h2>
+        <div id="particle-morph-grid" class="chip-grid"></div>
+
+        <h2 class="group-title">4 ленточных перехода (сетка 28×16)</h2>
+        <div id="ribbon-morph-grid" class="chip-grid"></div>
+
+        <h2 class="group-title">8 3D-переходов фона</h2>
+        <div id="bg-morph-grid" class="chip-grid"></div>
+
+        <h2 class="group-title">DOM → WebGL частицы</h2>
+        <button type="button" class="full-btn" id="panel-shed-btn">Рассыпать текущий абзац (7 800 частиц)</button>
+      </section>
+
+      <!-- TAB 2: TEXT -->
+      <section class="tab-panel" data-panel="text" role="tabpanel" hidden>
+        <label class="field">
+          <span>Заголовок A</span>
+          <input type="text" id="input-title-a" maxlength="42" />
+        </label>
+        <label class="field">
+          <span>Заголовок B (цель морфинга)</span>
+          <input type="text" id="input-title-b" maxlength="42" />
+        </label>
+        <label class="field">
+          <span>Подзаголовок (CSS3D Lead)</span>
+          <textarea id="input-lead" rows="2"></textarea>
+        </label>
+        <label class="field">
+          <span>Абзац (рассыпается в частицы)</span>
+          <textarea id="input-prose" rows="4" placeholder="Enter — перенос строки"></textarea>
+        </label>
+        <label class="field">
+          <span>Теги / плашки (через /)</span>
+          <input type="text" id="input-chips" placeholder="Тег 1 / Тег 2 / Тег 3" />
+        </label>
+
+        <div class="divider"></div>
+
+        <label class="field">
+          <span>Режим появления</span>
+          <select id="select-reveal-mode"></select>
+        </label>
+        <div class="row-2">
+          <label class="field">
+            <span>Тип морфинга</span>
+            <select id="select-morph-type">
+              <option value="particles">Частицы (18k)</option>
+              <option value="ribbons">Ленты / плитки</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Стиль морфинга</span>
+            <select id="select-morph-style"></select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Длит. появления: <b id="val-reveal-dur">1.05с</b></span>
+            <input type="range" id="range-reveal-dur" min="0.4" max="2.4" step="0.05" />
+          </label>
+          <label class="field">
+            <span>Длит. морфинга: <b id="val-morph-dur">1.15с</b></span>
+            <input type="range" id="range-morph-dur" min="0.5" max="2.8" step="0.05" />
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Масштаб шрифта: <b id="val-font-scale">1.00</b></span>
+            <input type="range" id="range-font-scale" min="0.6" max="1.45" step="0.05" />
+          </label>
+          <label class="field">
+            <span>Направление</span>
+            <select id="select-direction">
+              <option value="1">Слева → направо</option>
+              <option value="-1">Справа → налево</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row-2">
+          <label class="field">
+            <span>Шрифт заголовка</span>
+            <select id="select-font-family"></select>
+          </label>
+          <label class="field">
+            <span>Стиль поверхности</span>
+            <select id="select-title-style"></select>
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field">
+            <span>Аура и свечение: <b id="val-title-aura">100%</b></span>
+            <input type="range" id="range-title-aura" min="0" max="1.5" step="0.05" />
+          </label>
+          <label class="field">
+            <span>Неровность краёв: <b id="val-title-roughness">25%</b></span>
+            <input type="range" id="range-title-roughness" min="0" max="1" step="0.05" />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2 class="group-title">Цвета текста и облёт графики</h2>
+        <label class="toggle-row">
+          <input type="checkbox" id="chk-custom-text-colors" />
+          <span>Свой цвет текстов</span>
+        </label>
+        <div class="row-3" id="custom-text-colors-row">
+          <label class="field">
+            <span>Заголовок</span>
+            <input type="color" id="color-title" value="#7dd3fc" />
+          </label>
+          <label class="field">
+            <span>Лид</span>
+            <input type="color" id="color-lead" value="#f2f8ff" />
+          </label>
+          <label class="field">
+            <span>Абзац</span>
+            <input type="color" id="color-body" value="#9db4d8" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Облёт текста графикой: <b id="val-text-avoid">0%</b></span>
+          <input type="range" id="range-text-avoid" min="0" max="1.5" step="0.05" />
+        </label>
+
+        <div class="row-2">
+          <button type="button" class="full-btn" id="btn-play-reveal">Появление</button>
+          <button type="button" class="full-btn accent" id="btn-play-morph">Морфинг A↔B</button>
+        </div>
+        <button type="button" class="full-btn" id="btn-play-shed">Рассыпать абзац</button>
+
+        <div class="divider"></div>
+
+        <h2 class="group-title">Черновики текстов</h2>
+        <div class="save-status" id="text-save-status">Автосохранение включено</div>
+        <div class="row-2">
+          <button type="button" class="full-btn" id="btn-save-draft">Сохранить черновик</button>
+          <button type="button" class="full-btn" id="btn-reset-preset-text">Сбросить пресет</button>
+        </div>
+        <div id="draft-list" class="draft-list"></div>
+      </section>
+
+      <!-- TAB 3: SCENE -->
+      <section class="tab-panel" data-panel="scene" role="tabpanel" hidden>
+        <label class="field">
+          <span>3D-скульптура фона</span>
+          <select id="select-bg-scene"></select>
+        </label>
+        <label class="field">
+          <span>Стиль перехода фона</span>
+          <select id="select-bg-morph"></select>
+        </label>
+        <button type="button" class="full-btn" id="btn-play-bg-morph">Запустить переход фона</button>
+
+        <div class="divider"></div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="chk-custom-colors" />
+          <span>Свои цвета палитры</span>
+        </label>
+        <div class="row-2" id="custom-colors-row">
+          <label class="field">
+            <span>Основной (Low)</span>
+            <input type="color" id="color-low" value="#0717ff" />
+          </label>
+          <label class="field">
+            <span>Акцент (High)</span>
+            <input type="color" id="color-high" value="#0cbfff" />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="field">
+          <span>Центральный SDF-объект</span>
+          <select id="select-artifact"></select>
+        </label>
+        <div id="logo-settings" class="logo-settings" hidden>
+          <div class="row-2">
+            <label class="full-btn file-btn">
+              Загрузить лого
+              <input type="file" id="input-logo-file" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden />
+            </label>
+            <button type="button" class="full-btn" id="btn-logo-sample">Пример лого</button>
+          </div>
+          <label class="field">
+            <span>Форма объекта</span>
+            <select id="select-logo-style"></select>
+          </label>
+          <label class="field">
+            <span>Стиль логотипа</span>
+            <select id="select-logo-mode"></select>
+          </label>
+          <label class="field">
+            <span>Подпись на объекте</span>
+            <input type="text" id="input-logo-label" maxlength="20" placeholder="Например: KALININGRAD" />
+          </label>
+        </div>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-nebula" />
+            <span>Спиральная туманность (6 200 звёзд)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-autoplay" />
+            <span>Автопоказ пресетов (каждые 6 сек)</span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="field">
+          <span>Частицы фона (до 39 500): <b id="val-bg-particles">100%</b></span>
+          <input type="range" id="range-bg-particles" min="0" max="1" step="0.05" />
+        </label>
+        <label class="field">
+          <span>Глубокие звёзды (до 6 800): <b id="val-starfield">100%</b></span>
+          <input type="range" id="range-starfield" min="0" max="1" step="0.05" />
+        </label>
+        <label class="field">
+          <span>Bloom (mipmap glow): <b id="val-bloom">1.00</b></span>
+          <input type="range" id="range-bloom" min="0" max="2" step="0.05" />
+        </label>
+        <label class="field">
+          <span>Виньетка читаемости: <b id="val-vignette">0.72</b></span>
+          <input type="range" id="range-vignette" min="0" max="1" step="0.04" />
+        </label>
+        <label class="field">
+          <span>Скорость анимации: <b id="val-speed">1.00×</b></span>
+          <input type="range" id="range-speed" min="0.2" max="2.5" step="0.1" />
+        </label>
+        <label class="field">
+          <span>Параллакс мыши: <b id="val-parallax">1.00</b></span>
+          <input type="range" id="range-parallax" min="0" max="1.6" step="0.05" />
+        </label>
+      </section>
+
+      <!-- TAB 4: EXPORT FOR AGENT -->
+      <section class="tab-panel" data-panel="export" role="tabpanel" hidden>
+        <p class="hint">
+          Скопируйте промпт или JSON и передайте любому ИИ-агенту — в нём уже перечислены нужные модули из <code>src/engine/</code> и все выбранные параметры.
+        </p>
+
+        <div class="export-mode-bar">
+          <button type="button" class="chip-btn active" data-export-view="prompt">Промпт агенту</button>
+          <button type="button" class="chip-btn" data-export-view="json">JSON-конфиг</button>
+        </div>
+
+        <pre id="export-preview" class="code-preview"></pre>
+
+        <div class="row-2">
+          <button type="button" class="full-btn accent" id="btn-copy-prompt">Копировать промпт</button>
+          <button type="button" class="full-btn" id="btn-copy-json">Копировать JSON</button>
+        </div>
+        <div class="row-2">
+          <button type="button" class="full-btn" id="btn-download-json">Скачать .json</button>
+          <button type="button" class="full-btn" id="btn-copy-link">Ссылка с пресетом</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="field">
+          <span>Импорт JSON-конфига</span>
+          <textarea id="import-json" rows="4" placeholder='{"version":1,"background":{"scene":4}}'></textarea>
+        </label>
+        <button type="button" class="full-btn" id="btn-apply-import">Применить JSON</button>
+      </section>
+    </div>
+  </aside>
+
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Пресеты сцен"></nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
