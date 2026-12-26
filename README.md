@@ -89,6 +89,11 @@ src/engine/
     artifacts.js        # спиральная туманность, свой логотип и SDF-объекты
 ```
 
+## Contributors
+
+- [@region39](https://github.com/region39) — автор идеи, постановка задачи и публикация
+- Antigravity (Google DeepMind) — реверс-инжиниринг графики, реализация WebGL2/GLSL-движка, UI конструктора и документации
+
 ## Лицензия
 
 [MIT](LICENSE)
