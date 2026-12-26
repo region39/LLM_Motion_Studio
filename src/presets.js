@@ -75,6 +75,7 @@ export const TITLE_FONTS = [
 ];
 
 export const TITLE_STYLES = [
+  { id: 'plain', index: -1, name: 'Чистый (по умолчанию)' },
   { id: 'aura-glow', index: 0, name: 'Неоновая аура (цвет фона)' },
   { id: 'liquid-glass', index: 1, name: 'Жидкое стекло' },
   { id: 'chromatic-prism', index: 2, name: 'Хроматическая призма' },
@@ -86,10 +87,10 @@ export const PRESETS = [
   {
     id: 'baltic-coast',
     label: 'Балтийский берег',
-    shortDesc: 'Unbounded · Неоновая аура · туманность',
+    shortDesc: 'Двойная каустика · туманность · блоки',
     swatch: 'linear-gradient(135deg, #0717ff, #0cbfff)',
     background: { scene: 0, morphPass: 0, particles: 1.0, starfield: 1.0, useCustomColors: false, colorLow: '#0717ff', colorHigh: '#0cbfff' },
-    typography: { titleA: 'Янтарный край', titleB: 'Берег Балтики', fontScale: 0.94, fontFamily: 'unbounded', style: 'aura-glow', aura: 1.1, roughness: 0.22, revealMode: 2, morphType: 'particles', morphStyle: 0 },
+    typography: { titleA: 'Янтарный край', titleB: 'Берег Балтики', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 2, morphType: 'particles', morphStyle: 0 },
     artifact: { kind: 'none', nebula: true, scale: 1.0 },
     prose: {
       lead: 'Куршская коса, дюны, хвойные леса и широкие пляжи Балтийского моря в одном путешествии.',
@@ -100,10 +101,10 @@ export const PRESETS = [
   {
     id: 'curonian-spit',
     label: 'Куршская коса',
-    shortDesc: 'Cormorant · Жидкое стекло · ламели',
+    shortDesc: 'Стеклянные створки · вертикальные ламели',
     swatch: 'linear-gradient(135deg, #6109ff, #fc1796)',
     background: { scene: 1, morphPass: 1, particles: 0.55, starfield: 0.35, useCustomColors: false, colorLow: '#6109ff', colorHigh: '#fc1796' },
-    typography: { titleA: 'Куршская коса', titleB: 'Высота Эфа', fontScale: 1.08, fontFamily: 'cormorant', style: 'liquid-glass', aura: 0.95, roughness: 0.38, revealMode: 1, morphType: 'ribbons', morphStyle: 1 },
+    typography: { titleA: 'Куршская коса', titleB: 'Высота Эфа', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 1, morphType: 'ribbons', morphStyle: 1 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Узкая песчаная полоса между Балтийским морем и Куршским заливом, включённая в список ЮНЕСКО.',
@@ -114,10 +115,10 @@ export const PRESETS = [
   {
     id: 'svetlogorsk',
     label: 'Светлогорск',
-    shortDesc: 'Cormorant · Неоновая аура · розетта',
+    shortDesc: 'Металлическая розетта · 3D-створки букв',
     swatch: 'linear-gradient(135deg, #ff152b, #ff870c)',
     background: { scene: 2, morphPass: 4, particles: 0.35, starfield: 0.8, useCustomColors: false, colorLow: '#ff152b', colorHigh: '#ff870c' },
-    typography: { titleA: 'Светлогорск', titleB: 'Сосны и виллы', fontScale: 1.12, fontFamily: 'cormorant', style: 'aura-glow', aura: 1.05, roughness: 0.2, revealMode: 3, morphType: 'particles', morphStyle: 1 },
+    typography: { titleA: 'Светлогорск', titleB: 'Сосны и виллы', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 3, morphType: 'particles', morphStyle: 1 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Курортный город среди высоких сосен с черепичными виллами, старинными лестницами и тихим берегом.',
@@ -128,10 +129,10 @@ export const PRESETS = [
   {
     id: 'kant-island',
     label: 'Остров Канта',
-    shortDesc: 'Montserrat · Хроматическая призма',
+    shortDesc: 'Орбитальная сфера · контур + скан',
     swatch: 'linear-gradient(135deg, #03a64a, #14ffcf)',
     background: { scene: 3, morphPass: 3, particles: 0.65, starfield: 0.5, useCustomColors: false, colorLow: '#03a64a', colorHigh: '#14ffcf' },
-    typography: { titleA: 'Остров Канта', titleB: 'Сердце города', fontScale: 0.98, fontFamily: 'montserrat', style: 'chromatic-prism', aura: 1.0, roughness: 0.32, revealMode: 0, morphType: 'particles', morphStyle: 3 },
+    typography: { titleA: 'Остров Канта', titleB: 'Сердце города', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 0, morphType: 'particles', morphStyle: 3 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Зелёный парк в самом центре Калининграда с готическим Кафедральным собором и набережной Преголи.',
@@ -142,10 +143,10 @@ export const PRESETS = [
   {
     id: 'yantarny',
     label: 'Янтарный',
-    shortDesc: 'Unbounded · Янтарный кристалл',
+    shortDesc: 'Тороидальный узел · фокальное эхо',
     swatch: 'linear-gradient(135deg, #fa5e0b, #ffdb5c)',
     background: { scene: 4, morphPass: 2, particles: 0.6, starfield: 0.45, useCustomColors: false, colorLow: '#fa5e0b', colorHigh: '#ffdb5c' },
-    typography: { titleA: 'Янтарный', titleB: 'Солнечный камень', fontScale: 1.0, fontFamily: 'unbounded', style: 'amber-crystal', aura: 1.15, roughness: 0.18, revealMode: 4, morphType: 'particles', morphStyle: 2 },
+    typography: { titleA: 'Янтарный', titleB: 'Солнечный камень', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 4, morphType: 'particles', morphStyle: 2 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Побережье с самым широким песчаным пляжем региона и знаменитым месторождением балтийского янтаря.',
@@ -156,10 +157,10 @@ export const PRESETS = [
   {
     id: 'forts-castles',
     label: 'Форты и замки',
-    shortDesc: 'Oswald · Жидкое стекло · 3D-плитки',
+    shortDesc: 'Призматический разлом · 3D-плитки',
     swatch: 'linear-gradient(135deg, #f2055e, #ff1f10)',
     background: { scene: 5, morphPass: 5, particles: 0.45, starfield: 0.35, useCustomColors: false, colorLow: '#f2055e', colorHigh: '#ff1f10' },
-    typography: { titleA: 'Форты и замки', titleB: 'Живая история', fontScale: 1.06, fontFamily: 'oswald', style: 'liquid-glass', aura: 1.0, roughness: 0.45, revealMode: 5, morphType: 'ribbons', morphStyle: 3 },
+    typography: { titleA: 'Форты и замки', titleB: 'Живая история', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: 5, morphType: 'ribbons', morphStyle: 3 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Кольцо кирпичных фортов XIX века, рыцарские руины и музейные комплексы по всей области.',
@@ -170,10 +171,10 @@ export const PRESETS = [
   {
     id: 'baltic-cuisine',
     label: 'Вкусы и маршруты',
-    shortDesc: 'Cormorant · Хроматическая призма',
+    shortDesc: 'Интерференция волн · оптическое эхо',
     swatch: 'linear-gradient(135deg, #06f5fa, #a861ff)',
     background: { scene: 6, morphPass: 7, particles: 0.75, starfield: 0.65, useCustomColors: false, colorLow: '#06f5fa', colorHigh: '#a861ff' },
-    typography: { titleA: 'Балтийская кухня', titleB: 'Гид по сезонам', fontScale: 1.02, fontFamily: 'cormorant', style: 'chromatic-prism', aura: 1.05, roughness: 0.28, revealMode: -1, morphType: 'ribbons', morphStyle: 2 },
+    typography: { titleA: 'Балтийская кухня', titleB: 'Гид по сезонам', fontScale: 1.0, fontFamily: 'inter', style: 'plain', aura: 0, roughness: 0, revealMode: -1, morphType: 'ribbons', morphStyle: 2 },
     artifact: { kind: 'none', nebula: false, scale: 1.0 },
     prose: {
       lead: 'Копчёный угорь, строганина из пеламиды, кёнигсбергские клопсы и тёплый марципан.',

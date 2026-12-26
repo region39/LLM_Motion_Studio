@@ -228,7 +228,13 @@ const TITLE_FRAG = /* glsl */ `
     vec3 glyphColor = bgHue;
     float glyphAlpha = 1.0;
 
-    if (styleIdx < 0.5) {
+    if (styleIdx < -0.5) {
+      // -1: Plain — crisp default typography without surface effects
+      vec3 plainCol = mix(vec3(0.06, 0.12, 0.24), vec3(0.95, 0.97, 1.0), night);
+      if (useCustomTitleColor > 0.5) plainCol = customTitleColor;
+      glyphColor = plainCol;
+      glyphAlpha = 1.0;
+    } else if (styleIdx < 0.5) {
       // 0: Aura Glow — luminous sculpted lettering with background-matched outer aura
       vec3 coreNight = mix(vec3(0.95, 0.98, 1.0), bgHue, 0.22 + 0.14 * shimmer);
       coreNight = mix(coreNight, bgHueAlt, (1.0 - tex.y) * 0.32);
@@ -460,9 +466,9 @@ export function createTitleMesh(sharedUniforms, { isDetail = false } = {}) {
     night: { value: 1 },
     motion: { value: new THREE.Vector2(0, 1) },
     crystal: { value: 0 },
-    titleStyle: { value: 0 },
-    titleAura: { value: 1.0 },
-    titleRoughness: { value: 0.25 },
+    titleStyle: { value: -1 },
+    titleAura: { value: 0.0 },
+    titleRoughness: { value: 0.0 },
     mode: { value: -1 },
     arrival: { value: 1 },
     side: { value: 1 },
@@ -645,7 +651,7 @@ export function createTitleMesh(sharedUniforms, { isDetail = false } = {}) {
       uniforms.ink.value *= factor;
       group.visible = uniforms.ink.value > 0.002;
     },
-    frame(camera, age, night, ink, arrival = 1, mode = -1, side = 1, styleIndex = 0, aura = 1.0, roughness = 0.25) {
+    frame(camera, age, night, ink, arrival = 1, mode = -1, side = 1, styleIndex = -1, aura = 0.0, roughness = 0.0) {
       uniforms.titleStyle.value = styleIndex;
       uniforms.crystal.value = styleIndex === 3 ? 1 : 0;
       uniforms.titleAura.value = aura;

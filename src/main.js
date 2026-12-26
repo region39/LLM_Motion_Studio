@@ -346,12 +346,12 @@ function syncUI(snap) {
   $('range-font-scale').value = String(cfg.typography.fontScale);
   $('val-font-scale').textContent = cfg.typography.fontScale.toFixed(2);
   $('select-direction').value = String(cfg.typography.direction);
-  $('select-font-family').value = cfg.typography.fontFamily || 'unbounded';
-  $('select-title-style').value = cfg.typography.style || 'aura-glow';
-  const auraVal = cfg.typography.aura ?? 1.05;
+  $('select-font-family').value = cfg.typography.fontFamily || 'inter';
+  $('select-title-style').value = cfg.typography.style || 'plain';
+  const auraVal = cfg.typography.aura ?? 0;
   $('range-title-aura').value = String(auraVal);
   $('val-title-aura').textContent = `${Math.round(auraVal * 100)}%`;
-  const roughVal = cfg.typography.roughness ?? 0.22;
+  const roughVal = cfg.typography.roughness ?? 0;
   $('range-title-roughness').value = String(roughVal);
   $('val-title-roughness').textContent = `${Math.round(roughVal * 100)}%`;
   const customTextOn = Boolean(cfg.typography.useCustomColor || cfg.prose.useCustomColors);

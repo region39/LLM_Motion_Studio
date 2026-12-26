@@ -26,11 +26,11 @@ export const DEFAULT_CONFIG = {
   typography: {
     titleA: 'Янтарный край',
     titleB: 'Берег Балтики',
-    fontScale: 0.94,
-    fontFamily: 'unbounded', // 'unbounded' | 'cormorant' | 'oswald' | 'montserrat' | 'inter'
-    style: 'aura-glow', // 'aura-glow' | 'liquid-glass' | 'chromatic-prism' | 'amber-crystal' | 'digital-led'
-    aura: 1.05, // 0..1.5
-    roughness: 0.22, // 0..1.0
+    fontScale: 1.0,
+    fontFamily: 'inter', // 'inter' | 'unbounded' | 'cormorant' | 'oswald' | 'montserrat'
+    style: 'plain', // 'plain' | 'aura-glow' | 'liquid-glass' | 'chromatic-prism' | 'amber-crystal' | 'digital-led'
+    aura: 0.0, // 0..1.5
+    roughness: 0.0, // 0..1.0
     revealMode: 2, // -1..5
     morphType: 'particles', // 'particles' | 'ribbons'
     morphStyle: 0, // 0..3
@@ -60,7 +60,7 @@ export const DEFAULT_CONFIG = {
   camera: {
     fov: 45,
     pointerStrength: 1.0,
-    speed: 1.0,
+    speed: 0.6,
   },
   postprocess: {
     bloom: 1.0,
@@ -99,6 +99,7 @@ const FONT_MAP = {
 };
 
 const STYLE_INDEX_MAP = {
+  plain: -1,
   'aura-glow': 0,
   'liquid-glass': 1,
   'chromatic-prism': 2,
@@ -292,11 +293,11 @@ export function createMotionStage(mountEl, initialConfig = {}) {
   }
 
   function resolveFontSpec() {
-    return FONT_MAP[config.typography.fontFamily] || FONT_MAP.unbounded;
+    return FONT_MAP[config.typography.fontFamily] || FONT_MAP.inter;
   }
 
   function resolveStyleIndex() {
-    return STYLE_INDEX_MAP[config.typography.style] ?? 0;
+    return STYLE_INDEX_MAP[config.typography.style] ?? -1;
   }
 
   function layoutTitles(force = false) {
@@ -768,8 +769,8 @@ export function createMotionStage(mountEl, initialConfig = {}) {
     const activeSide = config.typography.direction || 1;
     const styleIdx = resolveStyleIndex();
     const isCrystal = styleIdx === 3;
-    const aura = config.typography.aura ?? 1.05;
-    const roughness = config.typography.roughness ?? 0.22;
+    const aura = config.typography.aura ?? 0;
+    const roughness = config.typography.roughness ?? 0;
 
     if (textMorphAnim) {
       const { fromTitle, toTitle, type, style, direction, phase } = textMorphAnim;
